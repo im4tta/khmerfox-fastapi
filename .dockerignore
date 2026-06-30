@@ -1,0 +1,12 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+khmerfox_fastapi.egg-info
+*.log
+.DS_Store
+*.sqlite3
+data/
+.cache/
+*.local/

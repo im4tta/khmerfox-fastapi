@@ -18,11 +18,14 @@ if sys.platform == "win32":
 # Patch Playwright's Node.js driver to strip isMobile/deviceScaleFactor from
 # setDefaultViewport (Camoufox Firefox fork doesn't support these params).
 _site = Path(__file__).resolve().parent.parent / ".venv"
-if sys.platform == "win32":
-    _pw_core = _site / "Lib/site-packages/playwright/driver/package/lib/coreBundle.js"
-else:
-    _pw_core = _site / "lib/python3.12/site-packages/playwright/driver/package/lib/coreBundle.js"
-if _pw_core.is_file():
+# Check common site-packages paths (local dev + Docker/Cloud)
+_pw_core_candidates = [
+    _site / "Lib/site-packages/playwright/driver/package/lib/coreBundle.js",  # Windows
+    _site / "lib/python3.12/site-packages/playwright/driver/package/lib/coreBundle.js",  # Linux 3.12
+    _site / "lib/python3.13/site-packages/playwright/driver/package/lib/coreBundle.js",  # Linux 3.13
+]
+_pw_core = next((p for p in _pw_core_candidates if p.is_file()), None)
+if _pw_core:
     src = _pw_core.read_bytes()
     old = b"deviceScaleFactor: this._options.deviceScaleFactor || 1,\n          isMobile: !!this._options.isMobile"
     new = b"// patched: deviceScaleFactor & isMobile removed (Camoufox compat)"
