@@ -10,19 +10,24 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import sys
+from pathlib import Path
 
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
 # Patch Playwright's Node.js driver to strip isMobile/deviceScaleFactor from
 # setDefaultViewport (Camoufox Firefox fork doesn't support these params).
-_PW_CORE_BUNDLE = Path(__file__).parents[2] / ".venv/Lib/site-packages/playwright/driver/package/lib/coreBundle.js"
-if _PW_CORE_BUNDLE.is_file():
-    src = _PW_CORE_BUNDLE.read_bytes()
+_site = Path(__file__).resolve().parent.parent / ".venv"
+if sys.platform == "win32":
+    _pw_core = _site / "Lib/site-packages/playwright/driver/package/lib/coreBundle.js"
+else:
+    _pw_core = _site / "lib/python3.12/site-packages/playwright/driver/package/lib/coreBundle.js"
+if _pw_core.is_file():
+    src = _pw_core.read_bytes()
     old = b"deviceScaleFactor: this._options.deviceScaleFactor || 1,\n          isMobile: !!this._options.isMobile"
     new = b"// patched: deviceScaleFactor & isMobile removed (Camoufox compat)"
     if old in src:
-        _PW_CORE_BUNDLE.write_bytes(src.replace(old, new))
+        _pw_core.write_bytes(src.replace(old, new))
 
 import json
 import logging
@@ -31,7 +36,6 @@ import re
 import threading
 from dataclasses import asdict
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
