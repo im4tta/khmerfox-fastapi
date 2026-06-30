@@ -1,0 +1,36 @@
+[project]
+name = "khmerfox-fastapi"
+version = "0.1.0"
+description = "FastAPI web UI and API for KhmerFox, a Cambodia-focused Google Maps scraper"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+keywords = ["google-maps", "scraper", "cambodia", "fastapi", "khmer"]
+dependencies = [
+    "fastapi[standard]>=0.116.0",
+    # While khmerfox isn't on PyPI yet, install it straight from GitHub.
+    # Once `khmerfox` is published, switch this to: "khmerfox>=2.0.0"
+    "khmerfox @ git+https://github.com/im4tta/khmerfox.git",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "ruff>=0.4.0"]
+
+[tool.fastapi]
+entrypoint = "khmerfox_fastapi.main:app"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["khmerfox_fastapi*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
